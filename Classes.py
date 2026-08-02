@@ -1,5 +1,8 @@
 # Classes for final project
 
+# Importing datetime module
+from datetime import datetime, timedelta
+
 # Customer Info Class
 class customer_info:
 
@@ -33,7 +36,7 @@ class customer_info:
 # Rental Info Class
 class rental_info(customer_info):
 
-    def __init__(self, name, ID, rental_date, return_date = None):
+    def __init__(self, name, ID, rental_date, return_date = timedelta(hours=0)):
         customer_info.__init__(self, name, ID)
         self.rental_date = rental_date
         self.return_date = return_date
@@ -47,7 +50,12 @@ class rental_info(customer_info):
             raise ValueError("Rental date cannot be empty")
         else:
             rental_info.rental_date = rental_date
-
+    
+    @property
+    def return_date(self):
+        return self.return_date
+    @return_date.setter
     def return_date(self, return_date):
-        if return_date is not None or return_date != "":
+        if return_date is not timedelta(hours=0):
+            return_date = return_date.strftime("%Y-%m-%d %H:%M:%S")
             rental_info.return_date = return_date
