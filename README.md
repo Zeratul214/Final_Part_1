@@ -7,17 +7,29 @@ This was built as a general structure for almost any kind of rental product. The
 A list of your classes:
 1. customer_info
 2. rental_info
-3. equipment_info
-4. rental_total
+3. skis
+4. snowboards
+5. rental_total
 A brief explanation of each class
 1. Used to get the very basics of the customer information. It can list and count the total customers.
 2. Used to get rental information that would be saved over time, even after the customer returns their equipment.
-3. Used to create equipment to lend out. Able to set prices and will allow for cost calculations.
-4. Used as the main calculation class, mostly filled up with numbers and information from previous classes for inventory and end calculations.
+3/4. The equipment that is used in the rental shop
+5. Used as the main calculation class, mostly filled up with numbers and information from previous classes for inventory and end calculations.
 An explanation of the important properties and methods available to the application programmer
-The inventory calculation is designed to work on a -+ system where when you have a customer take equipment, they will have a negative change to the quantity and then when they return equipment, it has a positive effect.
-rental_prediction_total is used for the rental prediction calculation. It will use the other method it needs automatically.
-total_rental_discounts os ised for the end calculation when the customer returns the equipment. It should also pull the method it needs automatically.
+count_customers - counts the number of customer ID's in a list
+calculate_actual_cost - caclculates cost of equipment when returned
+calculate_prediction - calculates cost of equipment when first renting
+snowboard_return - changes inventory when a customer returns equipment
+snowboard_rental - changes inventory when a customer rents equipment
+ski_return - changes inventory when a customer returns equipment
+ski_rental - changes inventory when a customer rents equipment
+rental_duration - calculates the duration of the rental
+return_date - calculates the return date
+customer_list - lists customers in order with name and id
+count_customers - counts the number of names in a list
+
+fill out customer objects using this format:
+name, ID, rental_hours, front_rental_hours = 1, skis_quantity = 0, snowboards_quantity = 0, coupon_code = ""
 
 An explanation of where you used:
 Encapsulation: My return date method which returns a value that is not accessable outside of itself.
