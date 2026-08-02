@@ -1,9 +1,13 @@
 from datetime import datetime, timedelta
+import Classes as classes
 
 # Testing datetime module
 print(datetime.now())
-print(datetime.now() - timedelta(hours=4))
+print(datetime.now() - timedelta(hours=-4))
 
 # Trying to format the datetime object
 now = datetime.now()
 print(now.strftime("%Y-%m-%d %H:%M:%S"))
+
+customer1 = classes.rental_info("John Doe", "12345", 60)
+classes.rental_info.rental_duration(customer1)

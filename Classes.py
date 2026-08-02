@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 # Customer Info Class
 class customer_info:
 
+    # Class variables to store customer names and IDs
     customers_name = []
     customers_ID = []
 
@@ -13,6 +14,7 @@ class customer_info:
         self.name = name
         self.ID = ID
 
+    # Property and setter for name and ID with validation
     @property
     def name(self):
         return self.name
@@ -35,43 +37,59 @@ class customer_info:
         else:
             customer_info.customers_ID.append(ID)
 
+    # Method to count the number of customers and list their names and IDs
+    def count_customers(self):
+        return len(customer_info.customers_name)
+
+    def customer_list(self):
+        for i in range(len(customer_info.customers_name)):
+            print("Customer Name:", customer_info.customers_name[i], "Customer ID:", customer_info.customers_ID[i])
+        return
+
 # Rental Info Class
 class rental_info(customer_info):
 
-    def __init__(self, name, ID, rental_date, return_date = timedelta(hours=0)):
+    def __init__(self, name, ID, rental_hours, rental_date = datetime.now()):
         customer_info.__init__(self, name, ID)
         self.rental_date = rental_date
-        self.return_date = return_date
+        self.rental_hours = rental_hours
 
+    # Property and setter for rental hours with validation
     @property
-    def rental_date(self):
-        return self.rental_date
-    @rental_date.setter
-    def rental_date(self, rental_date):
-        if rental_date is None or rental_date == "":
-            rental_date = None
-            raise ValueError("Rental date cannot be empty")
+    def rental_hours(self):
+        return self.rental_hours
+    @rental_hours.setter
+    def rental_hours(self, rental_hours):
+        if rental_hours is int and rental_hours <= 0:
+            rental_hours = None
+            raise ValueError("Rental hours cannot be empty or negative")
         else:
-            rental_info.rental_date = rental_date
-    
-    @property
+            rental_info.rental_hours = rental_hours * -1
+
+    # Method to calculate return date and rental duration in hours
     def return_date(self):
-        return self.return_date
-    @return_date.setter
-    def return_date(self, return_date):
-        if return_date is not timedelta(hours=0):
-            return_date = return_date.strftime("%Y-%m-%d %H:%M:%S")
-            rental_info.return_date = return_date
+        return_date = self.rental_date + timedelta(hours=self.rental_hours)
+        print("Return date:", return_date)
+        return return_date
 
+    def rental_duration(self):
+        rental_delta = self.rental_date - self.return_date()
+        rental_duration = rental_delta.total_seconds() / 3600
+        return rental_duration
 
-class equipment_info:
+# Equipment Info Class
+class equipment_info(rental_info):
 
-    def __init__(self, equipment_type, hourly_rate, daily_rate, weekly_rate):
+    def __init__(self, name, ID, rental_hours, equipment_type, quantity, hourly_rate, daily_rate, weekly_rate, front_rental_hours, rental_date = datetime.now()):
+        rental_info.__init__(self, name, ID, rental_hours, rental_date)
         self.equipment_type = equipment_type
+        self.quantity = quantity
         self.hourly_rate = hourly_rate
         self.daily_rate = daily_rate
         self.weekly_rate = weekly_rate
+        self.front_rental_hours = front_rental_hours
 
+    # Property and setter for equipment type, quantity, and rates with validation
     @property
     def equipment_type(self):
         return self.equipment_type
@@ -82,6 +100,15 @@ class equipment_info:
             raise ValueError("Equipment type cannot be empty")
         else:
             equipment_info.equipment_type = equipment_type
+
+    @property
+    def quantity(self):
+        return self.quantity
+    @quantity.setter
+    def quantity(self, quantity):
+        if quantity is None or quantity <= 0:
+            quantity = None
+            raise ValueError("Quantity cannot be empty or negative")
 
     @property
     def hourly_rate(self):
@@ -109,3 +136,12 @@ class equipment_info:
         if weekly_rate is None or weekly_rate <= 0.0:
             weekly_rate = None
             raise ValueError("Weekly rate cannot be empty or negative")
+
+    @property
+    def front_rental_hours(self):
+        return self.front_rental_hours
+    @front_rental_hours.setter
+    def front_rental_hours(self, front_rental_hours):
+        if front_rental_hours is None or front_rental_hours <= 0:
+            front_rental_hours = None
+            raise ValueError("Front rental hours cannot be empty or negative")
