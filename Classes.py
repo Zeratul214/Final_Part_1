@@ -68,28 +68,26 @@ class rental_info(customer_info):
 
     # Method to calculate return date and rental duration in hours
     def return_date(self):
-        return_date = self.rental_date + timedelta(hours=self.rental_hours)
-        print("Return date:", return_date)
-        return return_date
+        _return_date = self.rental_date + timedelta(hours=self.rental_hours)
+        print("Return date:", _return_date)
+        return _return_date
 
     def rental_duration(self):
-        rental_delta = self.rental_date - self.return_date()
-        rental_duration = rental_delta.total_seconds() / 3600
+        _rental_delta = self.rental_date - self.return_date()
+        rental_duration = _rental_delta.total_seconds() / 3600
         return rental_duration
 
 # Equipment Info Class
-class equipment_info(rental_info):
+class equipment_info:
 
-    def __init__(self, name, ID, rental_hours, equipment_type, quantity, hourly_rate, daily_rate, weekly_rate, front_rental_hours, rental_date = datetime.now()):
-        rental_info.__init__(self, name, ID, rental_hours, rental_date)
+    def __init__(self, equipment_type, hourly_rate, daily_rate, weekly_rate):
         self.equipment_type = equipment_type
-        self.quantity = quantity
         self.hourly_rate = hourly_rate
         self.daily_rate = daily_rate
         self.weekly_rate = weekly_rate
-        self.front_rental_hours = front_rental_hours
+        
 
-    # Property and setter for equipment type, quantity, and rates with validation
+    # Property and setter for equipment type, and rates with validation
     @property
     def equipment_type(self):
         return self.equipment_type
@@ -100,15 +98,6 @@ class equipment_info(rental_info):
             raise ValueError("Equipment type cannot be empty")
         else:
             equipment_info.equipment_type = equipment_type
-
-    @property
-    def quantity(self):
-        return self.quantity
-    @quantity.setter
-    def quantity(self, quantity):
-        if quantity is None or quantity <= 0:
-            quantity = None
-            raise ValueError("Quantity cannot be empty or negative")
 
     @property
     def hourly_rate(self):
@@ -137,6 +126,20 @@ class equipment_info(rental_info):
             weekly_rate = None
             raise ValueError("Weekly rate cannot be empty or negative")
 
+    
+
+
+
+class rental_total(rental_info, equipment_info):
+
+    def __init__(self, name, ID, rental_hours, equipment_type, hourly_rate, daily_rate, weekly_rate, front_rental_hours, quantity, coupon_code = ""):
+        rental_info.__init__(self, name, ID, rental_hours)
+        equipment_info.__init__(self, equipment_type, hourly_rate, daily_rate, weekly_rate)
+        self.front_rental_hours = front_rental_hours
+        self.quantity = quantity
+        self.coupon_code = coupon_code.upper()
+
+
     @property
     def front_rental_hours(self):
         return self.front_rental_hours
@@ -144,4 +147,53 @@ class equipment_info(rental_info):
     def front_rental_hours(self, front_rental_hours):
         if front_rental_hours is None or front_rental_hours <= 0:
             front_rental_hours = None
-            raise ValueError("Front rental hours cannot be empty or negative")
+            raise ValueError("Front rental hours cannot be empty or negative. This is the number of hours the customer predicts they will need the equipment for.")
+
+    @property
+    def quantity(self):
+        return self.quantity
+    @quantity.setter
+    def quantity(self, quantity):
+        if quantity is None or quantity <= 0:
+            quantity = None
+            raise ValueError("Quantity cannot be empty or negative")
+
+        # Method to calculate the initial and final rental cost based on front rental hours and rates
+    def initial_rental_prediction(self):
+        if self.front_rental_hours * self.hourly_rate >= self.daily_rate:
+            if (self.front_rental_hours / 24) * self.daily_rate >= self.weekly_rate:
+                initial_rental_prediction = self.front_rental_hours * self.weekly_rate
+            else:
+                initial_rental_prediction = self.front_rental_hours * self.daily_rate
+        else:
+            initial_rental_prediction = self.front_rental_hours * self.hourly_rate
+        return initial_rental_prediction
+    
+    def rental_prediction_total(self):
+        prediction_total = self.initial_rental_prediction() * self.quantity
+        if self.quantity >= 3 and self.quantity <= 5:
+            prediction_total *= 0.75
+        if self.coupon_code[-3:] == "BBP":
+            prediction_total *= 0.9
+        return prediction_total
+
+    def total_rental_cost(self):
+        if self.rental_duration() * self.hourly_rate >= self.daily_rate:
+            if (self.rental_duration() / 24) * self.daily_rate >= self.weekly_rate:
+                total_rental_cost = self.rental_duration() * self.weekly_rate
+            else:
+                total_rental_cost = self.rental_duration() * self.daily_rate
+        else:
+            total_rental_cost = self.rental_duration() * self.hourly_rate
+        return total_rental_cost
+    
+    def total_rental_discounts(self):
+        rental_total = self.total_rental_cost() * self.quantity
+        if self.quantity >= 3 and self.quantity <= 5:
+            rental_total *= 0.75
+        if self.coupon_code[-3:] == "BBP":
+            rental_total *= 0.9
+        return rental_total
+
+    def count_customers(self):
+        return len(customer_info.customers_ID)
